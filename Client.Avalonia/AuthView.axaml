@@ -1,0 +1,84 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:ProgramHub.Desktop"
+        x:Class="ProgramHub.Desktop.AuthView"
+        x:DataType="local:AuthViewModel"
+        x:CompileBindings="True">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.field">
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="MinHeight" Value="38" />
+    </Style>
+    <Style Selector="Button.action">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="MinHeight" Value="40" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="24,28" MaxWidth="416" Spacing="16">
+      <Border Classes="hub-surface" Padding="24" CornerRadius="16" BorderThickness="1">
+        <StackPanel Spacing="16">
+          <TextBlock Text="{Binding Heading}" FontSize="30" FontWeight="SemiBold"
+                     IsVisible="{Binding !Initializing}" />
+          <TextBlock Text="Проверяем сохранённую сессию…" IsVisible="{Binding Initializing}"
+                     TextWrapping="Wrap" />
+          <ProgressBar IsIndeterminate="True" IsVisible="{Binding Busy}" Height="4" />
+          <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" TextWrapping="Wrap"
+                     FontWeight="SemiBold" AutomationProperties.LiveSetting="Assertive" />
+          <TextBlock Text="{Binding Notice}" IsVisible="{Binding HasNotice}" TextWrapping="Wrap"
+                     AutomationProperties.LiveSetting="Polite" />
+
+          <StackPanel Spacing="14" IsVisible="{Binding ShowLogin}" IsEnabled="{Binding CanInteract}">
+            <StackPanel Spacing="5">
+              <TextBlock Classes="field" Text="Логин или email" />
+              <TextBox Text="{Binding Identifier}" MaxLength="254"
+                       AutomationProperties.Name="Логин или email" AutomationProperties.AutomationId="LoginIdentifier" />
+            </StackPanel>
+            <StackPanel Spacing="5">
+              <TextBlock Classes="field" Text="Пароль" />
+              <TextBox Text="{Binding LoginPassword}" PasswordChar="●" MaxLength="128"
+                       AutomationProperties.Name="Пароль" AutomationProperties.AutomationId="LoginPassword" />
+            </StackPanel>
+            <CheckBox Content="Запомнить меня" IsChecked="{Binding RememberMe}"
+                      AutomationProperties.AutomationId="RememberMe" />
+            <Button Content="Войти" Classes="accent action" IsDefault="{Binding ShowLogin}"
+                    Command="{Binding LoginCommand}" AutomationProperties.AutomationId="Login" />
+            <Button Content="Создать аккаунт" Classes="action" Command="{Binding OpenRegistrationCommand}"
+                    AutomationProperties.AutomationId="OpenRegistration" />
+          </StackPanel>
+
+          <StackPanel Spacing="14" IsVisible="{Binding ShowRegistration}" IsEnabled="{Binding CanInteract}">
+            <StackPanel Spacing="5">
+              <TextBlock Classes="field" Text="Логин" />
+              <TextBox Text="{Binding UserName}" MaxLength="32"
+                       AutomationProperties.Name="Логин" AutomationProperties.AutomationId="RegistrationUserName" />
+            </StackPanel>
+            <StackPanel Spacing="5">
+              <TextBlock Classes="field" Text="Email" />
+              <TextBox Text="{Binding Email}" MaxLength="254" Watermark="name@example.com"
+                       AutomationProperties.Name="Email" AutomationProperties.AutomationId="RegistrationEmail" />
+            </StackPanel>
+            <StackPanel Spacing="5">
+              <TextBlock Classes="field" Text="Пароль" />
+              <TextBox Text="{Binding NewPassword}" PasswordChar="●" MaxLength="128"
+                       AutomationProperties.Name="Новый пароль" AutomationProperties.AutomationId="RegistrationPassword" />
+              <TextBlock Text="От 8 до 128 символов" Opacity="0.75" />
+            </StackPanel>
+            <StackPanel Spacing="5">
+              <TextBlock Classes="field" Text="Повторите пароль" />
+              <TextBox Text="{Binding Confirmation}" PasswordChar="●" MaxLength="128"
+                       AutomationProperties.Name="Повторите пароль" AutomationProperties.AutomationId="RegistrationConfirmation" />
+            </StackPanel>
+            <Button Content="Зарегистрироваться" Classes="accent action" IsDefault="{Binding ShowRegistration}"
+                    Command="{Binding RegisterCommand}" AutomationProperties.AutomationId="Register" />
+            <Button Content="Вернуться ко входу" Classes="action" Command="{Binding OpenLoginCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Polly.Core" Version="8.9.1" /><ProjectReference Include="../Client.Core/Client.Core.csproj" /></ItemGroup>
+</Project>

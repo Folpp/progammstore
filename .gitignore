@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+TestResults/
+*.user
+
+.dotnet-local/
+.nuget-local/
+.tools-local/
+/artifacts/
+/Server.Api/data/

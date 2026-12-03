@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Server.Api/Server.Api.csproj" />
+    <ProjectReference Include="../Client.Avalonia/Client.Avalonia.csproj" />
+    <ProjectReference Include="NativeFixture/NativeFixture.csproj" ReferenceOutputAssembly="false" />
+    <Compile Remove="NativeFixture/**/*.cs" />
+    <None Update="NodeFixture/demo.js" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
+  </ItemGroup>
+  <Target Name="CopyNativeFixture" AfterTargets="Build">
+    <ItemGroup>
+    <ProjectReference Include="../Server.Api/Server.Api.csproj" />
+      <NativeFixtureOutput Include="NativeFixture/bin/$(Configuration)/$(TargetFramework)/NativeFixture*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(NativeFixtureOutput)" DestinationFolder="$(OutDir)NativeFixture" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

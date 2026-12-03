@@ -1,0 +1,10 @@
+<Solution>
+  <Project Path="Client.Avalonia/Client.Avalonia.csproj" />
+  <Project Path="Client.Core/Client.Core.csproj" />
+  <Project Path="Client.Data.Local/Client.Data.Local.csproj" />
+  <Project Path="Client.Data.Remote/Client.Data.Remote.csproj" />
+  <Project Path="Server.Api/Server.Api.csproj" />
+  <Project Path="Shared.Contracts/Shared.Contracts.csproj" />
+  <Project Path="Tests/NativeFixture/NativeFixture.csproj" />
+  <Project Path="Tests/Tests.csproj" />
+</Solution>

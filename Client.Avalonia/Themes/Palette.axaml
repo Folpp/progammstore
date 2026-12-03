@@ -1,0 +1,38 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="HubBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="HubSurface" Color="#F7F7F7" />
+          <SolidColorBrush x:Key="HubText" Color="#171717" />
+          <SolidColorBrush x:Key="HubBorder" Color="#DADADA" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="HubBackground" Color="#000000" />
+          <SolidColorBrush x:Key="HubSurface" Color="#151515" />
+          <SolidColorBrush x:Key="HubText" Color="#F5F5F5" />
+          <SolidColorBrush x:Key="HubBorder" Color="#373737" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <SolidColorBrush x:Key="AccentButtonBackground" Color="#FFC400" />
+      <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#FFB020" />
+      <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#F59B17" />
+      <SolidColorBrush x:Key="AccentButtonForeground" Color="#141414" />
+      <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#141414" />
+      <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#141414" />
+      <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="#F59B17" />
+      <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="#F59B17" />
+      <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="#F59B17" />
+    </ResourceDictionary>
+  </Styles.Resources>
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{DynamicResource HubBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource HubText}" />
+  </Style>
+  <Style Selector="Border.hub-surface">
+    <Setter Property="Background" Value="{DynamicResource HubSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource HubBorder}" />
+  </Style>
+</Styles>

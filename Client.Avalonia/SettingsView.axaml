@@ -1,0 +1,55 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:ProgramHub.Desktop"
+             x:Class="ProgramHub.Desktop.SettingsView"
+             x:DataType="local:SettingsViewModel" x:CompileBindings="True">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="24,18" MaxWidth="760" Spacing="16">
+      <TextBlock Text="Настройки" FontSize="30" FontWeight="SemiBold" />
+      <ProgressBar IsIndeterminate="True" Height="4" IsVisible="{Binding Busy}" />
+      <TextBlock Text="{Binding Error}" IsVisible="{Binding !!Error}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+      <TextBlock Text="{Binding Notice}" IsVisible="{Binding !!Notice}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+
+      <StackPanel Spacing="12" IsEnabled="{Binding Ready}">
+        <TextBlock Text="Тема" FontSize="18" FontWeight="SemiBold" />
+        <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" AutomationProperties.Name="Тема">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="local:SettingsViewModel+ThemeChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <TextBlock Text="Режим работы" FontSize="18" FontWeight="SemiBold" />
+        <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode}" AutomationProperties.Name="Режим работы">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="local:SettingsViewModel+ModeChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <StackPanel Spacing="6" IsVisible="{Binding ShowAddress}">
+          <TextBlock Text="Адрес сервера" />
+          <TextBox Text="{Binding ServerAddress}" Watermark="https://server.example" MaxLength="2048"
+                   AutomationProperties.Name="Адрес сервера" />
+          <TextBlock Text="Укажите адрес запущенного сервера ProgramHub." TextWrapping="Wrap" />
+        </StackPanel>
+        <TextBlock Text="Смена режима завершит текущий сеанс и остановит программы, запущенные в нём." TextWrapping="Wrap" Opacity="0.75" />
+        <Button Classes="accent" Content="Сохранить настройки" Command="{Binding SaveCommand}" />
+
+        <TextBlock Text="Кэш распаковки" FontSize="18" FontWeight="SemiBold" Margin="0,10,0,0" />
+        <TextBlock Text="{Binding CacheSize}" IsVisible="{Binding !!CacheSize}" />
+        <WrapPanel ItemSpacing="8" LineSpacing="8">
+          <Button Content="Обновить размер" Command="{Binding MeasureCacheCommand}" />
+          <Button Content="Очистить кэш" Command="{Binding ClearCacheCommand}" />
+        </WrapPanel>
+        <TextBlock Text="Активные каталоги распаковки защищены от очистки." TextWrapping="Wrap" Opacity="0.75" />
+
+        <TextBlock Text="Среды выполнения" FontSize="18" FontWeight="SemiBold" Margin="0,10,0,0" />
+        <TextBlock Text="{Binding Platform, StringFormat='Платформа · {0}'}" />
+        <Button Content="Проверить среды" Command="{Binding RefreshRuntimesCommand}" />
+        <ItemsControl ItemsSource="{Binding Runtimes}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,0,0,7" /></DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

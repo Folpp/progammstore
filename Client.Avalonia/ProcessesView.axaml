@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:ProgramHub.Desktop"
+             x:Class="ProgramHub.Desktop.ProcessesView"
+             x:DataType="local:ProcessesViewModel" x:CompileBindings="True">
+  <StackPanel Spacing="14">
+    <TextBlock Text="Запущенные программы" FontSize="30" FontWeight="SemiBold" TextWrapping="Wrap" />
+    <TextBlock Text="Программы, запущенные в этой сессии ProgramHub, отображаются здесь."
+               IsVisible="{Binding !HasRuns}" TextWrapping="Wrap" />
+    <TextBlock Text="{Binding Error}" IsVisible="{Binding !!Error}" TextWrapping="Wrap"
+               AutomationProperties.LiveSetting="Assertive" />
+    <StackPanel IsVisible="{Binding HasRuns}" Spacing="12">
+      <ComboBox ItemsSource="{Binding Runs}" SelectedItem="{Binding Selected}" HorizontalAlignment="Stretch"
+                AutomationProperties.Name="Процессы">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="local:ProcessesViewModel+ProcessRow">
+            <StackPanel Spacing="2">
+              <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Status}" Opacity="0.75" />
+            </StackPanel>
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <StackPanel IsVisible="{Binding HasSelection}" Spacing="10">
+        <Button Content="Остановить процесс" Command="{Binding StopCommand}" IsEnabled="{Binding CanStop}" />
+        <TextBlock Text="Стандартный вывод (stdout)" FontWeight="SemiBold" />
+        <TextBox Text="{Binding Stdout, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" Height="128"
+                 FontFamily="Consolas, monospace" TextWrapping="Wrap" AutomationProperties.Name="Стандартный вывод" />
+        <TextBlock Text="Ошибки (stderr)" FontWeight="SemiBold" />
+        <TextBox Text="{Binding Stderr, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" Height="128"
+                 FontFamily="Consolas, monospace" TextWrapping="Wrap" AutomationProperties.Name="Стандартный поток ошибок" />
+        <TextBlock Text="Показаны последние 32 768 символов каждого потока. При закрытии ProgramHub отправляет команду остановки управляемым процессам."
+                   TextWrapping="Wrap" Opacity="0.75" />
+      </StackPanel>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

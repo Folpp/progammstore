@@ -1,0 +1,206 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:ProgramHub.Desktop"
+             xmlns:contracts="using:Shared.Contracts"
+             x:Class="ProgramHub.Desktop.CatalogView"
+             x:DataType="local:CatalogViewModel" x:CompileBindings="True">
+  <UserControl.Styles>
+    <Style Selector="Button.nav">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="MinHeight" Value="40" />
+    </Style>
+    <Style Selector="TextBlock.title">
+      <Setter Property="FontSize" Value="30" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+  </UserControl.Styles>
+  <UserControl.Resources>
+    <DataTemplate x:Key="ProgramCard" x:DataType="contracts:ProgramSummary">
+      <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0,0,0,10"
+              Padding="18" AutomationProperties.Name="{Binding Title}"
+              Command="{Binding $parent[local:CatalogView].((local:CatalogViewModel)DataContext).OpenProgramCommand}"
+              CommandParameter="{Binding}">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <WrapPanel Orientation="Horizontal" ItemSpacing="10">
+            <TextBlock Text="{Binding AuthorName}" />
+            <TextBlock Text="{Binding Category}" />
+            <TextBlock Text="{Binding Type}" />
+            <TextBlock Text="{Binding Version, StringFormat='v{0}'}" />
+          </WrapPanel>
+          <TextBlock Text="{Binding Description}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+          <WrapPanel Orientation="Horizontal" ItemSpacing="14">
+            <TextBlock Text="{Binding Likes, StringFormat='Лайки · {0}'}" />
+            <TextBlock Text="{Binding LaunchCount, StringFormat='Запуски · {0}'}" />
+          </WrapPanel>
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Grid ColumnDefinitions="190,*">
+    <Border Classes="hub-surface" BorderThickness="0,0,1,0" Padding="16">
+      <Grid RowDefinitions="*,Auto">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="6" IsEnabled="{Binding CanNavigate}">
+            <Button Classes="nav" Content="Новое" Command="{Binding OpenNewCommand}" />
+            <Button Classes="nav" Content="Популярное" Command="{Binding OpenPopularCommand}" />
+            <Button Classes="nav" Content="Подписки" Command="{Binding OpenSubscriptionsCommand}" />
+            <Button Classes="nav" Content="Сохранённое" Command="{Binding OpenSavedCommand}" />
+            <Button Classes="nav" Content="Мои программы" Command="{Binding OpenMyProgramsCommand}" />
+            <Button Classes="nav" Content="Процессы" Command="{Binding OpenProcessesCommand}" />
+            <Button Classes="nav" Content="Мой профиль" Command="{Binding OpenOwnProfileCommand}" />
+          </StackPanel>
+        </ScrollViewer>
+        <StackPanel Grid.Row="1" Spacing="8">
+          <TextBlock Text="{Binding AccountName}" TextWrapping="Wrap" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding AccountRole}" Opacity="0.75" />
+          <Button Classes="nav" Content="Выйти" Command="{Binding LogoutCommand}" IsEnabled="{Binding CanNavigate}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Column="1" RowDefinitions="Auto,*" Margin="24,18">
+      <StackPanel Spacing="4">
+        <ProgressBar IsIndeterminate="True" Height="4" IsVisible="{Binding Busy}" />
+        <TextBlock Text="{Binding Error}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+        <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+      </StackPanel>
+      <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" IsEnabled="{Binding Ready}">
+        <StackPanel Spacing="16" MaxWidth="900">
+          <StackPanel Spacing="14" IsVisible="{Binding ShowCatalog}">
+            <TextBlock Classes="title" Text="{Binding Heading}" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBox Text="{Binding Search}" MaxLength="120" Watermark="Название, тег или автор"
+                       AutomationProperties.Name="Поиск программ" />
+              <Button Grid.Column="1" Content="Найти" Command="{Binding ApplyFiltersCommand}" IsDefault="{Binding ShowCatalog}" />
+            </Grid>
+            <WrapPanel ItemSpacing="8" LineSpacing="8">
+              <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" MinWidth="145"
+                        AutomationProperties.Name="Категория">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="contracts:CategoryDto"><TextBlock Text="{Binding Name}" /></DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding SelectedType}" MinWidth="125"
+                        AutomationProperties.Name="Тип программы">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="local:CatalogViewModel+TypeFilter"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </WrapPanel>
+            <StackPanel IsVisible="{Binding ShowSubscriptions}" Spacing="6">
+              <TextBlock Text="Авторы в подписках" FontWeight="SemiBold" IsVisible="{Binding !!SubscribedAuthors.Count}" />
+              <ItemsControl ItemsSource="{Binding SubscribedAuthors}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="contracts:SubscribedAuthor">
+                    <Button Content="{Binding UserName}"
+                            Command="{Binding $parent[local:CatalogView].((local:CatalogViewModel)DataContext).OpenSubscribedAuthorCommand}"
+                            CommandParameter="{Binding}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <TextBlock Text="{Binding EmptyCatalogMessage}" IsVisible="{Binding !Entries.Count}" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding Entries}" ItemTemplate="{StaticResource ProgramCard}" />
+            <WrapPanel ItemSpacing="8">
+              <Button Content="Предыдущая страница" Command="{Binding PreviousCommand}" IsVisible="{Binding HasPrevious}" />
+              <Button Content="Следующая страница" Command="{Binding NextCommand}" IsVisible="{Binding HasNext}" />
+            </WrapPanel>
+          </StackPanel>
+
+          <StackPanel Spacing="14" IsVisible="{Binding ShowProgram}">
+            <Button Content="К каталогу" Command="{Binding ApplyFiltersCommand}" />
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+              <Image Source="{Binding ProgramIcon}" IsVisible="{Binding !!ProgramIcon}" Width="48" Height="48"
+                     AutomationProperties.Name="Иконка программы" />
+              <TextBlock Grid.Column="1" Classes="title" Text="{Binding Program?.Summary.Title}" />
+            </Grid>
+            <Button Content="{Binding Program?.Summary.AuthorName, StringFormat='Автор · {0}'}" Command="{Binding OpenProgramAuthorCommand}" />
+            <TextBlock Text="{Binding Program?.Summary.Description}" TextWrapping="Wrap" />
+            <WrapPanel ItemSpacing="16" LineSpacing="8">
+              <TextBlock Text="{Binding Program?.Summary.Category, StringFormat='Категория · {0}'}" />
+              <TextBlock Text="{Binding Program?.Summary.Type, StringFormat='Тип · {0}'}" />
+              <TextBlock Text="{Binding Program?.Summary.Version, StringFormat='Версия · {0}'}" />
+              <TextBlock Text="{Binding Program?.Summary.Likes, StringFormat='Лайки · {0}'}" />
+              <TextBlock Text="{Binding Program?.Summary.LaunchCount, StringFormat='Запуски · {0}'}" />
+            </WrapPanel>
+            <TextBlock Text="{Binding Platforms, StringFormat='Платформы · {0}'}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Tags, StringFormat='Теги · {0}'}" IsVisible="{Binding !!Tags}" TextWrapping="Wrap" />
+            <WrapPanel ItemSpacing="8" LineSpacing="8">
+              <Button Content="{Binding LikeLabel}" Command="{Binding ToggleLikeCommand}" />
+              <Button Content="{Binding SaveLabel}" Command="{Binding ToggleSavedCommand}" />
+              <Button Content="Скачать ZIP" Click="DownloadProgram" />
+            </WrapPanel>
+            <TextBlock Text="{Binding LaunchStatus}" TextWrapping="Wrap" />
+            <Button Content="Запустить" Classes="accent" IsVisible="{Binding CanLaunch}" Command="{Binding LaunchProgramCommand}" />
+            <Border Classes="hub-surface" IsVisible="{Binding LaunchConfirmation}" Padding="14" CornerRadius="8" BorderThickness="1">
+              <StackPanel Spacing="8">
+                <TextBlock Text="Первый запуск этой версии" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding LaunchWarning}"
+                           TextWrapping="Wrap" />
+                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                  <Button Classes="accent" Content="Понимаю риск, запустить" Command="{Binding ConfirmLaunchCommand}" />
+                  <Button Content="Отмена" Command="{Binding CancelLaunchCommand}" />
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+            <ItemsControl ItemsSource="{Binding ProgramScreenshots}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Image Source="{Binding}" MaxHeight="420" Margin="0,6" Stretch="Uniform"
+                         AutomationProperties.Name="Скриншот программы" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <Border IsVisible="{Binding ShowMyPrograms}">
+            <local:MyProgramsView DataContext="{Binding MyPrograms}" />
+          </Border>
+
+          <Border IsVisible="{Binding ShowProcesses}">
+            <local:ProcessesView DataContext="{Binding Processes}" />
+          </Border>
+
+          <StackPanel Spacing="14" IsVisible="{Binding ShowProfile}">
+            <Button Content="К каталогу" Command="{Binding ApplyFiltersCommand}" />
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+              <Image Width="72" Height="72" Source="{Binding Avatar}" IsVisible="{Binding !!Avatar}"
+                     AutomationProperties.Name="Аватар автора" />
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Classes="title" Text="{Binding Profile?.UserName}" />
+                <TextBlock Text="{Binding Profile?.SubscriberCount, StringFormat='Подписчики · {0}'}" />
+              </StackPanel>
+            </Grid>
+            <Button Content="{Binding SubscriptionLabel}" Command="{Binding ToggleSubscriptionCommand}" IsVisible="{Binding !IsOwnProfile}" />
+            <StackPanel Spacing="10" IsVisible="{Binding !Editing}">
+              <TextBlock Text="{Binding Profile?.Bio}" TextWrapping="Wrap" />
+              <Button Content="Редактировать профиль" Command="{Binding EditProfileCommand}" IsVisible="{Binding IsOwnProfile}" />
+            </StackPanel>
+            <StackPanel Spacing="8" IsVisible="{Binding Editing}">
+              <TextBlock Text="О себе" />
+              <TextBox Text="{Binding Bio}" AcceptsReturn="True" MaxLength="500" MinHeight="90" TextWrapping="Wrap"
+                       AutomationProperties.Name="О себе" />
+              <WrapPanel ItemSpacing="8" LineSpacing="8">
+                <Button Content="Выбрать аватар" Click="PickAvatar" />
+                <Button Content="Удалить аватар" Command="{Binding RemoveAvatarCommand}" IsEnabled="{Binding !!Avatar}" />
+              </WrapPanel>
+              <WrapPanel ItemSpacing="8">
+                <Button Classes="accent" Content="Сохранить" Command="{Binding SaveProfileCommand}" />
+                <Button Content="Отмена" Command="{Binding CancelEditCommand}" />
+              </WrapPanel>
+            </StackPanel>
+            <TextBlock Text="Программы автора" FontSize="20" FontWeight="SemiBold" />
+            <TextBlock Text="Опубликованных программ пока нет." IsVisible="{Binding !Profile?.Programs.Count}" />
+            <ItemsControl ItemsSource="{Binding Profile?.Programs}" ItemTemplate="{StaticResource ProgramCard}" />
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Grid>
+</UserControl>

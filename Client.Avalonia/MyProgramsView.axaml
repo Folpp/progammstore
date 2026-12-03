@@ -1,0 +1,93 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:ProgramHub.Desktop"
+             xmlns:contracts="using:Shared.Contracts"
+             x:Class="ProgramHub.Desktop.MyProgramsView"
+             x:DataType="local:MyProgramsViewModel" x:CompileBindings="True">
+  <StackPanel Spacing="14">
+    <TextBlock Text="{Binding Heading}" FontSize="30" FontWeight="SemiBold" TextWrapping="Wrap" />
+    <TextBlock Text="{Binding Error}" IsVisible="{Binding !!Error}" TextWrapping="Wrap"
+               FontWeight="SemiBold" AutomationProperties.LiveSetting="Assertive" />
+    <TextBlock Text="{Binding Notice}" IsVisible="{Binding !!Notice}" TextWrapping="Wrap"
+               AutomationProperties.LiveSetting="Polite" />
+    <StackPanel Spacing="8" IsVisible="{Binding Uploading}">
+      <TextBlock Text="{Binding ProgressLabel}" TextWrapping="Wrap" />
+      <ProgressBar Maximum="100" Value="{Binding ProgressValue}" IsIndeterminate="{Binding !DeterminateProgress}" />
+      <Button Content="Отменить операцию" Command="{Binding CancelUploadCommand}" />
+    </StackPanel>
+    <StackPanel Spacing="14" IsEnabled="{Binding Ready}">
+      <StackPanel Spacing="12" IsVisible="{Binding ShowList}">
+        <Button Classes="accent" Content="Опубликовать программу" Command="{Binding NewProgramCommand}" />
+        <TextBlock Text="У вас пока нет опубликованных программ." IsVisible="{Binding !Programs.Count}" />
+        <ItemsControl ItemsSource="{Binding Programs}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="contracts:OwnedProgram">
+              <Border Classes="hub-surface" BorderThickness="1"
+                      CornerRadius="10" Padding="16" Margin="0,0,0,10">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="19" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding CurrentVersion, StringFormat='Текущая версия · {0}'}" />
+                  <TextBlock Text="{Binding Versions.Count, StringFormat='Версий · {0}'}" />
+                  <WrapPanel ItemSpacing="8" LineSpacing="8">
+                    <Button Content="Редактировать"
+                            Command="{Binding $parent[local:MyProgramsView].((local:MyProgramsViewModel)DataContext).EditProgramCommand}"
+                            CommandParameter="{Binding}" />
+                    <Button Content="Загрузить новую версию"
+                            Command="{Binding $parent[local:MyProgramsView].((local:MyProgramsViewModel)DataContext).NewVersionCommand}"
+                            CommandParameter="{Binding}" />
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <StackPanel Spacing="12" IsVisible="{Binding !ShowList}">
+        <Button Content="К списку программ" Command="{Binding CancelEditCommand}" />
+        <TextBlock Text="{Binding Title}" IsVisible="{Binding !ShowMetadata}" FontSize="20" TextWrapping="Wrap" />
+        <StackPanel Spacing="8" IsVisible="{Binding ShowPackage}">
+          <Button Content="Выбрать программу .exe" Click="PickExecutable" />
+          <TextBlock Text="{Binding ExecutableName}" IsVisible="{Binding !!ExecutableName}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding PackageDescription}" IsVisible="{Binding !!PackageDescription}" TextWrapping="Wrap" />
+          <TextBlock Text="Выберите Windows .exe размером до 190 МиБ. ProgramHub проверит файл и подготовит архив для скачивания." Opacity="0.75" TextWrapping="Wrap" />
+        </StackPanel>
+        <StackPanel Spacing="8" IsVisible="{Binding ShowMetadata}">
+          <TextBlock Text="Название" />
+          <TextBox Text="{Binding Title}" MaxLength="120" AutomationProperties.Name="Название" />
+          <TextBlock Text="Описание" />
+          <TextBox Text="{Binding Description}" MaxLength="4000" MinHeight="90" MaxHeight="160"
+                   AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="Описание" />
+          <TextBlock Text="Категория" />
+          <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" PlaceholderText="Выберите категорию"
+                    AutomationProperties.Name="Категория">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="contracts:CategoryDto"><TextBlock Text="{Binding Name}" /></DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <TextBlock Text="Теги через запятую" />
+          <TextBox Text="{Binding Tags}" MaxLength="340" AutomationProperties.Name="Теги через запятую" />
+          <WrapPanel ItemSpacing="8" LineSpacing="8">
+            <Button Content="Выбрать иконку" Click="PickIcon" />
+            <Button Content="Убрать иконку" Command="{Binding ClearIconCommand}" />
+            <Button Content="Выбрать скриншоты" Click="PickScreenshots" />
+            <Button Content="Убрать скриншоты" Command="{Binding ClearScreenshotsCommand}" />
+          </WrapPanel>
+          <TextBlock Text="{Binding MediaDescription}" TextWrapping="Wrap" />
+        </StackPanel>
+        <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding !ConfirmingDelete}">
+          <Button Classes="accent" Content="{Binding SubmitLabel}" Command="{Binding SubmitCommand}" />
+          <Button Content="Удалить программу" IsVisible="{Binding CanDelete}" Command="{Binding RequestDeleteCommand}" />
+        </WrapPanel>
+        <StackPanel Spacing="8" IsVisible="{Binding ConfirmingDelete}">
+          <TextBlock Text="Удалить программу, её версии и изображения? Восстановить публикацию из приложения нельзя."
+                     FontWeight="SemiBold" TextWrapping="Wrap" />
+          <WrapPanel ItemSpacing="8" LineSpacing="8">
+            <Button Content="Удалить окончательно" Command="{Binding DeleteCommand}" />
+            <Button Content="Отмена" Command="{Binding CancelDeleteCommand}" />
+          </WrapPanel>
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </StackPanel>
+</UserControl>
